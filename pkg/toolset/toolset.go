@@ -60,32 +60,36 @@ const (
 	FlagToolSnapGenTreasuryAllocation = "treasuryAllocation"
 
 	FlagToolDatabaseTargetIndex            = "targetIndex"
+	FlagToolDatabaseResetTainted           = "resetTainted"
 	FlagToolDatabaseMergeNodeURL           = "nodeURL"
 	FlagToolDatabaseMergeChronicle         = "chronicleMode"
 	FlagToolDatabaseMergeChronicleKeyspace = "chronicleKeySpace"
 )
 
 const (
-	ToolPwdHash                 = "pwd-hash"
-	ToolP2PIdentityGen          = "p2pidentity-gen"
-	ToolP2PExtractIdentity      = "p2pidentity-extract"
-	ToolEd25519Key              = "ed25519-key"
-	ToolEd25519Addr             = "ed25519-addr"
-	ToolJWTApi                  = "jwt-api"
-	ToolSnapGen                 = "snap-gen"
-	ToolSnapMerge               = "snap-merge"
-	ToolSnapInfo                = "snap-info"
-	ToolSnapHash                = "snap-hash"
-	ToolBenchmarkIO             = "bench-io"
-	ToolBenchmarkCPU            = "bench-cpu"
-	ToolDatabaseLedgerHash      = "db-hash"
-	ToolDatabaseHealth          = "db-health"
-	ToolDatabaseMerge           = "db-merge"
-	ToolDatabaseMigration       = "db-migration"
-	ToolDatabaseSnapshot        = "db-snapshot"
-	ToolDatabaseSplit           = "db-split"
-	ToolDatabaseVerify          = "db-verify"
-	ToolCoordinatorFixStateFile = "coo-fix-state"
+	ToolPwdHash                    = "pwd-hash"
+	ToolP2PIdentityGen             = "p2pidentity-gen"
+	ToolP2PExtractIdentity         = "p2pidentity-extract"
+	ToolEd25519Key                 = "ed25519-key"
+	ToolEd25519Addr                = "ed25519-addr"
+	ToolJWTApi                     = "jwt-api"
+	ToolSnapGen                    = "snap-gen"
+	ToolSnapMerge                  = "snap-merge"
+	ToolSnapInfo                   = "snap-info"
+	ToolSnapHash                   = "snap-hash"
+	ToolBenchmarkIO                = "bench-io"
+	ToolBenchmarkCPU               = "bench-cpu"
+	ToolDatabaseLedgerHash         = "db-hash"
+	ToolDatabaseHealth             = "db-health"
+	ToolDatabaseResetHealth        = "db-reset-health"
+	ToolDatabaseRebuildLedger      = "db-rebuild-ledger"
+	ToolDatabaseTruncateMilestones = "db-truncate-milestones"
+	ToolDatabaseMerge              = "db-merge"
+	ToolDatabaseMigration          = "db-migration"
+	ToolDatabaseSnapshot           = "db-snapshot"
+	ToolDatabaseSplit              = "db-split"
+	ToolDatabaseVerify             = "db-verify"
+	ToolCoordinatorFixStateFile    = "coo-fix-state"
 )
 
 const (
@@ -125,26 +129,29 @@ func HandleTools() {
 	}
 
 	tools := map[string]func([]string) error{
-		ToolPwdHash:                 hashPasswordAndSalt,
-		ToolP2PIdentityGen:          generateP2PIdentity,
-		ToolP2PExtractIdentity:      extractP2PIdentity,
-		ToolEd25519Key:              generateEd25519Key,
-		ToolEd25519Addr:             generateEd25519Address,
-		ToolJWTApi:                  generateJWTApiToken,
-		ToolSnapGen:                 snapshotGen,
-		ToolSnapMerge:               snapshotMerge,
-		ToolSnapInfo:                snapshotInfo,
-		ToolSnapHash:                snapshotHash,
-		ToolBenchmarkIO:             benchmarkIO,
-		ToolBenchmarkCPU:            benchmarkCPU,
-		ToolDatabaseLedgerHash:      databaseLedgerHash,
-		ToolDatabaseHealth:          databaseHealth,
-		ToolDatabaseMerge:           databaseMerge,
-		ToolDatabaseMigration:       databaseMigration,
-		ToolDatabaseSnapshot:        databaseSnapshot,
-		ToolDatabaseSplit:           databaseSplit,
-		ToolDatabaseVerify:          databaseVerify,
-		ToolCoordinatorFixStateFile: coordinatorFixStateFile,
+		ToolPwdHash:                    hashPasswordAndSalt,
+		ToolP2PIdentityGen:             generateP2PIdentity,
+		ToolP2PExtractIdentity:         extractP2PIdentity,
+		ToolEd25519Key:                 generateEd25519Key,
+		ToolEd25519Addr:                generateEd25519Address,
+		ToolJWTApi:                     generateJWTApiToken,
+		ToolSnapGen:                    snapshotGen,
+		ToolSnapMerge:                  snapshotMerge,
+		ToolSnapInfo:                   snapshotInfo,
+		ToolSnapHash:                   snapshotHash,
+		ToolBenchmarkIO:                benchmarkIO,
+		ToolBenchmarkCPU:               benchmarkCPU,
+		ToolDatabaseLedgerHash:         databaseLedgerHash,
+		ToolDatabaseHealth:             databaseHealth,
+		ToolDatabaseResetHealth:        databaseResetHealth,
+		ToolDatabaseRebuildLedger:      databaseRebuildLedger,
+		ToolDatabaseTruncateMilestones: databaseTruncateMilestones,
+		ToolDatabaseMerge:              databaseMerge,
+		ToolDatabaseMigration:          databaseMigration,
+		ToolDatabaseSnapshot:           databaseSnapshot,
+		ToolDatabaseSplit:              databaseSplit,
+		ToolDatabaseVerify:             databaseVerify,
+		ToolCoordinatorFixStateFile:    coordinatorFixStateFile,
 	}
 
 	tool, exists := tools[strings.ToLower(args[1])]
@@ -182,6 +189,9 @@ func listTools() {
 	fmt.Printf("%-20s benchmarks the CPU performance\n", fmt.Sprintf("%s:", ToolBenchmarkCPU))
 	fmt.Printf("%-20s calculates the sha256 hash of the ledger state of a database\n", fmt.Sprintf("%s:", ToolDatabaseLedgerHash))
 	fmt.Printf("%-20s checks the health status of the database\n", fmt.Sprintf("%s:", ToolDatabaseHealth))
+	fmt.Printf("%-20s resets the corrupted (unclean shutdown) flag of the database\n", fmt.Sprintf("%s:", ToolDatabaseResetHealth))
+	fmt.Printf("%-20s rebuilds the ledger state of a database by re-applying all milestones\n", fmt.Sprintf("%s:", ToolDatabaseRebuildLedger))
+	fmt.Printf("%-20s deletes all milestones above the ledger index from a database\n", fmt.Sprintf("%s:", ToolDatabaseTruncateMilestones))
 	fmt.Printf("%-20s merges missing tangle data from a database to another one\n", fmt.Sprintf("%s:", ToolDatabaseMerge))
 	fmt.Printf("%-20s migrates the database to another engine\n", fmt.Sprintf("%s:", ToolDatabaseMigration))
 	fmt.Printf("%-20s creates a full snapshot from a database\n", fmt.Sprintf("%s:", ToolDatabaseSnapshot))

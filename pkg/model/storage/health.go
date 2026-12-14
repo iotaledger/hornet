@@ -51,6 +51,19 @@ func (s *StoreHealthTracker) MarkHealthy() error {
 	return nil
 }
 
+func (s *StoreHealthTracker) MarkUntainted() error {
+
+	if err := s.store.Delete([]byte("dbTainted")); err != nil {
+		return errors.Wrap(NewDatabaseError(err), "failed to set database healthTrackers status")
+	}
+
+	return nil
+}
+
+func (s *StoreHealthTracker) Flush() error {
+	return s.store.Flush()
+}
+
 func (s *StoreHealthTracker) IsCorrupted() (bool, error) {
 
 	contains, err := s.store.Has([]byte("dbCorrupted"))
